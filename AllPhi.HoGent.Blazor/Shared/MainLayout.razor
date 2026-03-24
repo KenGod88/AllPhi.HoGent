@@ -1,0 +1,269 @@
+﻿@using AllPhi.HoGent.Blazor.Extensions
+@inherits LayoutComponentBase
+
+<PageTitle>AllPhi</PageTitle>
+
+@*<MudThemeProvider />
+    <MudDialogProvider />
+    <MudSnackbarProvider />*@
+
+<style>
+    body, html {
+        height: 100%;
+        margin: 0;
+    }
+
+    .main-content {
+        position: relative; /* Needed for proper positioning of the pseudo-element */
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        background-color: #e9eff1;
+        background-image: url('../../images/bg-lines-ladder-of-media-block.png');
+        background-size: cover;
+        opacity: 0.8;
+    }
+
+        .main-content.dark-mode::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.4); /* Dark overlay; adjust opacity as needed */
+            z-index: 1;
+        }
+
+        .main-content > * {
+            position: relative; /* Ensure that content layers above the pseudo-element */
+            z-index: 2;
+        }
+
+    .menu-toggle {
+        position: fixed;
+        top: 10px;
+        left: 10px;
+        z-index: 1050;
+        background-color: transparent !important;
+        width: fit-content;
+    }
+
+    .body-content {
+        padding-left: 30px;
+    }
+
+    .menu-content {
+        display: block;
+    }
+
+    .overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 999;
+    }
+
+    @@media (min-width:300px) and (max-width:1344px) {
+        /*        .main-padding {
+            padding: 0px !important;
+        }
+
+        .body-content {
+            margin-top: 39px;
+            padding-left: 20px;
+            padding-right: 20px;
+            width: 100%;
+        }
+
+        .menu-content {
+            padding-left: 15px;
+            padding-right: 15px;
+            width: 100%;
+        }
+
+        .sub-container {
+            display: flex;
+            flex-wrap: wrap;
+            flex-direction: column;
+        }
+
+        .menu-content {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+
+        .menu-toggle {
+            display: block;
+            position: fixed;
+            top: 20px;
+            right: 25px;
+            z-index: 200000;
+            font-size: 24px;
+        }*/
+    }
+
+    @@media (min-width:1345px) and (max-width:3000px) {
+        .main-padding {
+            padding: 55px !important;
+        }
+
+        .menu-content {
+            padding-left: 10px;
+            padding-right: 10px;
+            width: 16.666667%;
+            display: block;
+        }
+
+/*        .body-content {
+            width: 83.3333%;
+        }*/
+
+        .sub-container {
+            display: flex;
+            flex-wrap: wrap;
+            flex-direction: row;
+        }
+
+        .menu-toggle {
+            display: none;
+            cursor: pointer;
+            padding: 10px;
+        }
+    }
+
+    @@media (min-width: 992px) {
+        #page-container.sidebar-o {
+            padding-left: 0;
+        }
+    }
+
+    @@media (min-width: 1345px) {
+        .menu-toggle {
+            display: none;
+        }
+
+        .NavMenu {
+            display: block;
+        }
+
+        .NavMenu {
+            display: block;
+            position: static;
+            width: auto;
+            height: auto;
+            transform: none;
+            margin-left: 0;
+        }
+
+        .body-content {
+            margin-left: 0;
+        }
+    }
+
+
+
+
+
+
+
+
+        .menu-toggle {
+            display: block;
+            position: relative; 
+            z-index: 5; 
+            padding: 10px;
+            z-index: 10000000;
+            position: fixed;
+        }
+
+        .NavMenu {
+            position: fixed;
+            top: 77px;
+            left: 0;
+            width: 250px;
+            height: 100%; 
+            background: white;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.5);
+            transform: translateX(-100%);
+            transition: transform 1s ease, visibility 1s ease, opacity 1s ease;
+            visibility: hidden;
+            opacity: 0;
+            z-index: 10000;
+        }
+
+            .NavMenu.visible {
+                transform: translateX(0);
+                visibility: visible;
+                opacity: 1;
+            }
+
+        .main-content.active::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+        }
+    
+</style>
+
+
+<div id="page-container" class="@GetPageContainerClasses()">
+    <main id="main-container">
+        <div class="main-content @GetThemeClass() ">
+            <a class="menu-toggle" @onclick="ToggleNavMenu"><span class="fa fa-2x fa-bars"></span></a>
+            <Header />
+            <div class="main-padding">
+                <div class="row py-3 sub-container " @onclick="CloseNavMenu">
+                    <div class="w-auto NavMenu @(_isNavMenuVisible ? "visible" : "")" style="@(_isNavMenuVisible ? "display:block;" : "")">
+                        <NavMenu ThemeClass="@GetThemeClass()" />
+                    </div>
+                    <div class="body-content">
+                        @Body
+                    </div>
+                </div>
+            </div>
+            <Footer></Footer>
+        </div>
+    </main>
+</div>
+
+@code {
+
+    private bool _isNavMenuVisible = false;
+    @inject ThemeService ThemeService
+
+    protected override void OnInitialized()
+    {
+        ThemeService.OnChange += StateHasChanged;
+    }
+
+    private string GetPageContainerClasses() => ThemeService.IsDarkMode ? "sidebar-o sidebar-dark enable-page-overlay side-scroll page-header-fixed main-content-narrow side-trans-enabled dark-mode" : "sidebar-o sidebar-dark enable-page-overlay side-scroll page-header-fixed main-content-narrow side-trans-enabled light-mode";
+
+    private string GetThemeClass() => ThemeService.IsDarkMode ? "dark-mode" : "light-mode";
+
+
+    private void ToggleNavMenu()
+    {
+        _isNavMenuVisible = !_isNavMenuVisible;
+    }
+
+    private void CloseNavMenu()
+    {
+        _isNavMenuVisible = false;
+    }
+}
